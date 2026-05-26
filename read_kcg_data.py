@@ -3,7 +3,7 @@ import io
 import ssl
 import urllib.request
 
-url = "https://data.kcg.gov.tw/File/DirectDownload/80bbbbd3-9ee4-4244-98e9-b4c08deda91b"
+url = "https://data.ntpc.gov.tw/api/datasets/781b822e-214a-4b9a-b4db-32c9f4626d98/csv/file"
 
 
 def fetch_url(url):
@@ -36,15 +36,16 @@ def pretty_print_rows(rows, fieldnames, max_rows=5, max_length=120):
         print(f"\n...已顯示前 {max_rows} 筆資料。")
 
 
-try:
-    data = fetch_url(url)
-    text = data.decode("utf-8-sig", errors="replace")
-    reader = csv.DictReader(io.StringIO(text))
-    rows = list(reader)
+if __name__ == "__main__":
+    try:
+        data = fetch_url(url)
+        text = data.decode("utf-8-sig", errors="replace")
+        reader = csv.DictReader(io.StringIO(text))
+        rows = list(reader)
 
-    if not rows:
-        print("已成功下載，但沒有讀到任何資料。")
-    else:
-        pretty_print_rows(rows, reader.fieldnames)
-except Exception as e:
-    print(f"下載或解析資料時發生錯誤: {e}")
+        if not rows:
+            print("已成功下載，但沒有讀到任何資料。")
+        else:
+            pretty_print_rows(rows, reader.fieldnames)
+    except Exception as e:
+        print(f"下載或解析資料時發生錯誤: {e}")
