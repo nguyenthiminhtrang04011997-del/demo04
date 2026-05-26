@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新北市開放資料查看器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft JhengHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .control-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .control-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            width: 150px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .success-message {
+            display: none;
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .data-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .data-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .data-info p {
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        .fields-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .fields-container h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .field-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .field-tag {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+        
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+        
+        tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group input {
+                width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 新北市開放資料查看器</h1>
+            <p>即時查看新北市政府公開資料</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 控制面板 -->
+            <div class="controls">
+                <div class="control-group">
+                    <label for="maxRows">顯示筆數（0 表示全部）:</label>
+                    <input type="number" id="maxRows" min="0" max="1000" value="0">
+                </div>
+                <div class="control-group">
+                    <label for="maxLength">欄位長度:</label>
+                    <input type="number" id="maxLength" min="10" max="1000" value="120">
+                </div>
+                <button onclick="loadData()">🔄 重新加載</button>
+            </div>
+            
+            <!-- 訊息提示 -->
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+            
+            <!-- 加載中指示 -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在載入資料中...</p>
+            </div>
+            
+            <!-- 資料展示區 -->
+            <div id="dataContainer" style="display: none;">
+                <div class="data-info" id="dataInfo"></div>
+                <div class="fields-container" id="fieldsContainer"></div>
+                <div class="table-container">
+                    <table id="dataTable" style="display: none;">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                    <div class="no-data" id="noData" style="display: none;">
+                        尚無資料可顯示
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>資料來源: 新北市政府開放資料平台 | 最後更新: <span id="lastUpdate">未加載</span></p>
+        </div>
+    </div>
+    
+    <script>
+        /**
+         * 載入資料
+         */
+        function loadData() {
+            const maxRows = document.getElementById('maxRows').value;
+            const maxLength = document.getElementById('maxLength').value;
+            
+            // 驗證輸入
+            if (maxRows < 0 || maxRows > 1000) {
+                showError('顯示筆數必須在 0-1000 之間，0 表示全部');
+                return;
+            }
+            
+            if (maxLength < 10 || maxLength > 1000) {
+                showError('欄位長度必須在 10-1000 之間');
+                return;
+            }
+            
+            // 顯示載入中
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('dataContainer').style.display = 'none';
+            clearMessages();
+            
+            // 發起 API 請求
+            fetch(`/api/data?max_rows=${maxRows}&max_length=${maxLength}`)
+                .then(response => response.json())
+                .then(json => {
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    if (json.success && json.data) {
+                        displayData(json.data);
+                        document.getElementById('dataContainer').style.display = 'block';
+                        showSuccess('資料載入成功');
+                    } else if (json.success && !json.data) {
+                        showError(json.message || '已連接但未取得資料');
+                    } else {
+                        showError(json.error || '未知錯誤');
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('loading').style.display = 'none';
+                    showError(`載入失敗：${error.message}`);
+                    console.error('Error:', error);
+                });
+        }
+        
+        /**
+         * 顯示資料
+         */
+        function displayData(data) {
+            // 更新資料資訊
+            const infoHtml = `
+                <h3>📈 資料統計</h3>
+                <p><strong>總筆數:</strong> ${data.total_count.toLocaleString()} 筆</p>
+                <p><strong>欄位數:</strong> ${data.field_count} 個</p>
+                <p><strong>本次顯示:</strong> ${data.display_count} 筆</p>
+            `;
+            document.getElementById('dataInfo').innerHTML = infoHtml;
+            
+            // 更新欄位標籤
+            const fieldTagsHtml = data.fieldnames.map(field => 
+                `<span class="field-tag">${field}</span>`
+            ).join('');
+            document.getElementById('fieldsContainer').innerHTML = 
+                `<h4>📋 欄位名稱</h4><div class="field-tags">${fieldTagsHtml}</div>`;
+            
+            // 更新表格
+            if (data.rows.length > 0) {
+                // 生成表頭
+                const theadHtml = `
+                    <tr>
+                        <th>#</th>
+                        ${data.fieldnames.map(field => `<th>${field}</th>`).join('')}
+                    </tr>
+                `;
+                document.getElementById('tableHead').innerHTML = theadHtml;
+                
+                // 生成表體
+                const tbodyHtml = data.rows.map((row, index) => 
+                    `<tr><td>${index + 1}</td>${data.fieldnames.map(field => 
+                        `<td>${row[field] || '-'}</td>`
+                    ).join('')}</tr>`
+                ).join('');
+                document.getElementById('tableBody').innerHTML = tbodyHtml;
+                
+                document.getElementById('dataTable').style.display = 'table';
+                document.getElementById('noData').style.display = 'none';
+            } else {
+                document.getElementById('dataTable').style.display = 'none';
+                document.getElementById('noData').style.display = 'block';
+            }
+            
+            // 更新最後更新時間
+            document.getElementById('lastUpdate').innerText = new Date().toLocaleString('zh-TW');
+        }
+        
+        /**
+         * 顯示錯誤訊息
+         */
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.innerText = message;
+            errorEl.style.display = 'block';
+        }
+        
+        /**
+         * 顯示成功訊息
+         */
+        function showSuccess(message) {
+            const successEl = document.getElementById('successMessage');
+            successEl.innerText = message;
+            successEl.style.display = 'block';
+            setTimeout(() => {
+                successEl.style.display = 'none';
+            }, 3000);
+        }
+        
+        /**
+         * 清除訊息
+         */
+        function clearMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+        
+        // 頁面加載時自動載入資料
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>
